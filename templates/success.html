@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Success{% endblock %}
+{% block content %}
+  <div class="success-panel">
+    <h1>Data submitted successfully</h1>
+    <p>Your details were saved to MongoDB Atlas.</p>
+    <p><a class="btn btn-secondary" href="{{ url_for('index') }}">Submit another</a></p>
+  </div>
+{% endblock %}
