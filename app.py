@@ -5,6 +5,7 @@ Credentials and secrets come from environment variables only.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -189,6 +190,9 @@ def submit_todo_item():
         return jsonify({"error": "Item Name or Item Description is too long."}), 400
 
     item_uuid = str(uuid.uuid4())
+    item_hash = hashlib.sha256(
+        f"{item_name}\0{item_description}".encode("utf-8")
+    ).hexdigest()
     item_object_id = ObjectId()
     item_id = str(item_object_id)
     document = {
@@ -197,6 +201,7 @@ def submit_todo_item():
         "itemName": item_name,
         "itemDescription": item_description,
         "itemUuid": item_uuid,
+        "itemHash": item_hash,
         "created_at": datetime.now(timezone.utc),
     }
     todo_collection = (
@@ -222,6 +227,7 @@ def submit_todo_item():
                 "item": {
                     "itemId": item_id,
                     "itemUuid": item_uuid,
+                    "itemHash": item_hash,
                 },
             }
         ),
