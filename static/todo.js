@@ -8,6 +8,7 @@ const emptyMessage = document.querySelector("#todo-empty");
 const itemCount = document.querySelector("#todo-count");
 const statusMessage = document.querySelector("#todo-status");
 const itemIdInput = document.querySelector("#item-id");
+const itemUuidInput = document.querySelector("#item-uuid");
 
 function addItem(itemName, itemDescription, metadata) {
   const item = document.createElement("li");
@@ -31,7 +32,7 @@ function addItem(itemName, itemDescription, metadata) {
 
   const details = document.createElement("p");
   details.className = "todo-item-meta";
-  details.textContent = `ID: ${metadata.itemId}`;
+  details.textContent = `ID: ${metadata.itemId} | UUID: ${metadata.itemUuid}`;
 
   const removeButton = document.createElement("button");
   removeButton.className = "todo-remove";
@@ -83,6 +84,7 @@ form.addEventListener("submit", async (event) => {
 
     addItem(itemName, itemDescription, result.item);
     itemIdInput.value = result.item.itemId;
+    itemUuidInput.value = result.item.itemUuid;
     form.reset();
     nameInput.focus();
     statusMessage.textContent = result.message;

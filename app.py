@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -187,6 +188,7 @@ def submit_todo_item():
     if len(item_name) > 100 or len(item_description) > 1000:
         return jsonify({"error": "Item Name or Item Description is too long."}), 400
 
+    item_uuid = str(uuid.uuid4())
     item_object_id = ObjectId()
     item_id = str(item_object_id)
     document = {
@@ -194,6 +196,7 @@ def submit_todo_item():
         "itemId": item_id,
         "itemName": item_name,
         "itemDescription": item_description,
+        "itemUuid": item_uuid,
         "created_at": datetime.now(timezone.utc),
     }
     todo_collection = (
@@ -218,6 +221,7 @@ def submit_todo_item():
                 "message": "To-do item saved.",
                 "item": {
                     "itemId": item_id,
+                    "itemUuid": item_uuid,
                 },
             }
         ),
