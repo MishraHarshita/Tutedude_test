@@ -11,6 +11,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+from bson import ObjectId
 from dotenv import load_dotenv
 from flask import (
     Flask,
@@ -186,7 +187,11 @@ def submit_todo_item():
     if len(item_name) > 100 or len(item_description) > 1000:
         return jsonify({"error": "Item Name or Item Description is too long."}), 400
 
+    item_object_id = ObjectId()
+    item_id = str(item_object_id)
     document = {
+        "_id": item_object_id,
+        "itemId": item_id,
         "itemName": item_name,
         "itemDescription": item_description,
         "created_at": datetime.now(timezone.utc),
@@ -207,7 +212,17 @@ def submit_todo_item():
             500,
         )
 
-    return jsonify({"message": "To-do item saved."}), 201
+    return (
+        jsonify(
+            {
+                "message": "To-do item saved.",
+                "item": {
+                    "itemId": item_id,
+                },
+            }
+        ),
+        201,
+    )
 
 
 @app.route("/", methods=["GET", "POST"])

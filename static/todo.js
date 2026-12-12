@@ -7,8 +7,9 @@ const list = document.querySelector("#todo-list");
 const emptyMessage = document.querySelector("#todo-empty");
 const itemCount = document.querySelector("#todo-count");
 const statusMessage = document.querySelector("#todo-status");
+const itemIdInput = document.querySelector("#item-id");
 
-function addItem(itemName, itemDescription) {
+function addItem(itemName, itemDescription, metadata) {
   const item = document.createElement("li");
   item.className = "todo-item";
 
@@ -28,6 +29,10 @@ function addItem(itemName, itemDescription) {
   const description = document.createElement("p");
   description.textContent = itemDescription;
 
+  const details = document.createElement("p");
+  details.className = "todo-item-meta";
+  details.textContent = `ID: ${metadata.itemId}`;
+
   const removeButton = document.createElement("button");
   removeButton.className = "todo-remove";
   removeButton.type = "button";
@@ -38,7 +43,7 @@ function addItem(itemName, itemDescription) {
     updateCount();
   });
 
-  content.append(title, description);
+  content.append(title, description, details);
   item.append(checkbox, content, removeButton);
   list.prepend(item);
 }
@@ -76,7 +81,8 @@ form.addEventListener("submit", async (event) => {
       return;
     }
 
-    addItem(itemName, itemDescription);
+    addItem(itemName, itemDescription, result.item);
+    itemIdInput.value = result.item.itemId;
     form.reset();
     nameInput.focus();
     statusMessage.textContent = result.message;
