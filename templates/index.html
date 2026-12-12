@@ -6,6 +6,7 @@
     Form data is validated server-side and stored in MongoDB Atlas.
     JSON sample data is available at <a href="{{ url_for('api_list') }}">/api</a>.
   </p>
+  <p class="lede"><a href="{{ url_for('todo') }}">Open the To-Do List</a></p>
 
   {% if error_message %}
   <div class="alert alert-error" role="alert">

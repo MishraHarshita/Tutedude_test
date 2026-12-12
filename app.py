@@ -63,7 +63,7 @@ csrf = CSRFProtect(app)
 _mongo_client: MongoClient | None = None
 
 
-def get_mongo_collection():
+def get_mongo_collection(collection_name: str | None = None):
     """Return the configured collection, or raise a clear config/connection error."""
     global _mongo_client
 
@@ -81,7 +81,7 @@ def get_mongo_collection():
         )
 
     db_name = os.environ.get("MONGODB_DB", "tutedude").strip() or "tutedude"
-    coll_name = (
+    coll_name = collection_name or (
         os.environ.get("MONGODB_COLLECTION", "form_submissions").strip()
         or "form_submissions"
     )
@@ -171,6 +171,45 @@ def api_list():
         return jsonify({"error": "Unable to read backend data file."}), 500
 
 
+@app.get("/todo")
+def todo():
+    return render_template("todo.html")
+
+
+@app.post("/submittodoitem")
+def submit_todo_item():
+    item_name = sanitize_text(request.form.get("itemName", ""))
+    item_description = sanitize_text(request.form.get("itemDescription", ""))
+
+    if not item_name or not item_description:
+        return jsonify({"error": "Item Name and Item Description are required."}), 400
+    if len(item_name) > 100 or len(item_description) > 1000:
+        return jsonify({"error": "Item Name or Item Description is too long."}), 400
+
+    document = {
+        "itemName": item_name,
+        "itemDescription": item_description,
+        "created_at": datetime.now(timezone.utc),
+    }
+    todo_collection = (
+        os.environ.get("MONGODB_TODO_COLLECTION", "todo_items").strip()
+        or "todo_items"
+    )
+
+    try:
+        get_mongo_collection(todo_collection).insert_one(document)
+    except RuntimeError as exc:
+        return jsonify({"error": str(exc)}), 503
+    except PyMongoError:
+        app.logger.exception("MongoDB to-do item insert failed")
+        return (
+            jsonify({"error": "Could not save the to-do item. Please try again later."}),
+            500,
+        )
+
+    return jsonify({"message": "To-do item saved."}), 201
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     """Task 2: form → MongoDB Atlas; errors stay on page; success redirects."""
@@ -214,6 +253,12 @@ def success():
 
 @app.errorhandler(CSRFError)
 def handle_csrf_error(e):
+    if request.endpoint == "submit_todo_item":
+        return (
+            jsonify({"error": "Security check failed. Reload the page and try again."}),
+            400,
+        )
+
     form = SubmissionForm()
     return (
         render_template(
