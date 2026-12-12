@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}To-Do List{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('index') }}">Back to the main form</a>
+  <header class="todo-header">
+    <p class="eyebrow">YOUR DAY, IN FOCUS</p>
+    <h1>To-Do List</h1>
+    <p class="lede">Capture what needs doing and keep moving forward.</p>
+  </header>
+
+  <form id="todo-form" class="form todo-form">
+    <div class="field">
+      <label for="item-name">Item Name</label>
+      <input
+        class="input"
+        id="item-name"
+        name="item_name"
+        type="text"
+        placeholder="e.g. Plan the week"
+        maxlength="100"
+        required
+      >
+    </div>
+    <div class="field">
+      <label for="item-description">Item Description</label>
+      <textarea
+        class="input textarea"
+        id="item-description"
+        name="item_description"
+        placeholder="Add a few details..."
+        maxlength="1000"
+        rows="4"
+        required
+      ></textarea>
+    </div>
+    <button class="btn" type="submit">Add item</button>
+  </form>
+
+  <section class="todo-list-section" aria-labelledby="todo-list-heading">
+    <div class="todo-list-heading">
+      <h2 id="todo-list-heading">Your items</h2>
+      <span class="todo-count" id="todo-count">0 items</span>
+    </div>
+    <p class="todo-empty" id="todo-empty">Nothing here yet. Add your first item above.</p>
+    <ul class="todo-list" id="todo-list" aria-live="polite"></ul>
+  </section>
+
+  <script src="{{ url_for('static', filename='todo.js') }}" defer></script>
+{% endblock %}

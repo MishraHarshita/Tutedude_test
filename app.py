@@ -171,6 +171,11 @@ def api_list():
         return jsonify({"error": "Unable to read backend data file."}), 500
 
 
+@app.get("/todo")
+def todo():
+    return render_template("todo.html")
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     """Task 2: form → MongoDB Atlas; errors stay on page; success redirects."""
