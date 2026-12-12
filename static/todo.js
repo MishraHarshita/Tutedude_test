@@ -6,22 +6,9 @@ const descriptionInput = document.querySelector("#item-description");
 const list = document.querySelector("#todo-list");
 const emptyMessage = document.querySelector("#todo-empty");
 const itemCount = document.querySelector("#todo-count");
+const statusMessage = document.querySelector("#todo-status");
 
-function updateCount() {
-  const count = list.children.length;
-  itemCount.textContent = `${count} ${count === 1 ? "item" : "items"}`;
-  emptyMessage.hidden = count > 0;
-}
-
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-
-  const itemName = nameInput.value.trim();
-  const itemDescription = descriptionInput.value.trim();
-  if (!itemName || !itemDescription) {
-    return;
-  }
-
+function addItem(itemName, itemDescription) {
   const item = document.createElement("li");
   item.className = "todo-item";
 
@@ -54,7 +41,51 @@ form.addEventListener("submit", (event) => {
   content.append(title, description);
   item.append(checkbox, content, removeButton);
   list.prepend(item);
-  form.reset();
-  nameInput.focus();
-  updateCount();
+}
+
+function updateCount() {
+  const count = list.children.length;
+  itemCount.textContent = `${count} ${count === 1 ? "item" : "items"}`;
+  emptyMessage.hidden = count > 0;
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const itemName = nameInput.value.trim();
+  const itemDescription = descriptionInput.value.trim();
+  if (!itemName || !itemDescription) {
+    return;
+  }
+
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  statusMessage.textContent = "";
+
+  try {
+    const response = await fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      headers: { Accept: "application/json" },
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+      statusMessage.textContent = result.error || "Could not save the item.";
+      statusMessage.classList.add("is-error");
+      return;
+    }
+
+    addItem(itemName, itemDescription);
+    form.reset();
+    nameInput.focus();
+    statusMessage.textContent = result.message;
+    statusMessage.classList.remove("is-error");
+    updateCount();
+  } catch {
+    statusMessage.textContent = "Could not reach the server. Please try again.";
+    statusMessage.classList.add("is-error");
+  } finally {
+    submitButton.disabled = false;
+  }
 });
